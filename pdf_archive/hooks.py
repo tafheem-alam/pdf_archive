@@ -23,6 +23,9 @@ app_license = "mit"
 
 # Includes in <head>
 # ------------------
+doctype_js = {
+    "Sales Invoice": "public/js/zatca_button.js"
+}
 
 # include js, css files in header of desk.html
 # app_include_css = "/assets/pdf_archive/css/pdf_archive.css"

@@ -28,6 +28,24 @@ Pre-commit is configured to use the following tools for checking and formatting 
 - prettier
 - pyupgrade
 
+# PDF Archive App
+
+## System Requirements (Ubuntu)
+
+This app requires the following system packages:
+
+sudo apt update
+sudo apt install -y ghostscript qpdf libqpdf-dev
+
+## Python Requirements
+
+Installed automatically via:
+
+bench setup requirements
+
+Dependencies are defined in:
+apps/pdf_archive/requirements.txt
+
 ### License
 
 mit
