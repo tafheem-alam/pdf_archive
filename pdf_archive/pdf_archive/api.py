@@ -4,8 +4,18 @@ import pikepdf
 from pikepdf import Name, Dictionary
 import os
 import uuid
+import glob
 
 def convert_to_pdfa(input_file, output_file):
+
+    pdfa_defs = glob.glob("/usr/share/ghostscript/*/lib/PDFA_def.ps")
+
+    if not pdfa_defs:
+        frappe.throw("PDFA_def.ps not found. Ghostscript installation incomplete.")
+
+    pdfa_def = pdfa_defs[0]
+    icc = "/usr/share/color/icc/ghostscript/srgb.icc"
+
     subprocess.run([
         "gs",
         "-dPDFA=3",
@@ -15,10 +25,11 @@ def convert_to_pdfa(input_file, output_file):
         "-sColorConversionStrategy=RGB",
         "-sProcessColorModel=DeviceRGB",
         "-sPDFACompatibilityPolicy=1",
-        "-sOutputICCProfile=/usr/share/color/icc/ghostscript/srgb.icc",
+        f"-sOutputICCProfile={icc}",
         f"-sOutputFile={output_file}",
+        pdfa_def,
         input_file
-    ])
+    ], check=True)
 
 
 
@@ -33,19 +44,22 @@ def attach_xml_to_pdf(input_pdf_path, xml_content, output_pdf_path):
     if isinstance(xml_content, str):
         xml_content = xml_content.encode("utf-8")
 
-    with pikepdf.open(input_pdf_path) as pdf:
+        with pikepdf.open(input_pdf_path) as pdf:
 
-        file_spec = AttachedFileSpec(
-            pdf,
-            xml_content,                      # <-- positional, NOT keyword
-            filename="invoice.xml",
-            mime_type="application/xml",
-            relationship=Name("/Data")        # IMPORTANT for ZATCA
-        )
+            fs = AttachedFileSpec(
+                pdf,
+                xml_content,
+                filename="invoice.xml",
+                mime_type="application/xml",
+                relationship=Name("/Data")
+            )
 
-        pdf.attachments["invoice.xml"] = file_spec
+            pdf.attachments["invoice.xml"] = fs
 
-        pdf.save(output_pdf_path)
+            # Required for PDF/A embedded files
+            pdf.Root[Name("/AF")] = [fs.obj]
+
+            pdf.save(output_pdf_path)
 
 
 @frappe.whitelist()
