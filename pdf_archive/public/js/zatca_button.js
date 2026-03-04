@@ -4,7 +4,7 @@ frappe.ui.form.on('Sales Invoice', {
         console.log("ZATCA JS LOADED");
 
         if (frm.doc.docstatus === 1) {
-            frm.add_custom_button(__('ZATCA PDF'), function() {
+            frm.add_custom_button(__('PDF/A'), function() {
 
                 window.open(
                     `/api/method/pdf_archive.pdf_archive.api.generate_zatca_pdf?doctype=${frm.doctype}&name=${frm.doc.name}`
